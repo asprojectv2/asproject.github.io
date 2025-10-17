@@ -5,117 +5,481 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aurigo Store - Tools Dashboard</title>
     
-    <!-- Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            background-image: linear-gradient(to bottom right, #1e3a8a, #0f172a);
+            background-color: #1a0b2e;
+            background-image: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #1a0b2e 100%);
             overflow-x: hidden;
         }
+        
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(30, 41, 59, 0.5); }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        ::-webkit-scrollbar-track { background: rgba(30, 27, 75, 0.5); }
+        ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
         
         .glass-effect {
-            background: rgba(255, 255, 255, 0.05);
-            -webkit-backdrop-filter: blur(12px);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(139, 92, 246, 0.08);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
         }
+        
+        .glass-effect-strong {
+            background: rgba(139, 92, 246, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
         .loader {
-            width: 48px; height: 48px; border: 5px solid #FFF;
-            border-bottom-color: #3B82F6; border-radius: 50%;
+            width: 48px; height: 48px; border: 5px solid rgba(139, 92, 246, 0.3);
+            border-bottom-color: #8B5CF6; border-radius: 50%;
             display: inline-block; box-sizing: border-box;
             animation: rotation 1s linear infinite;
         }
-        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .view-btn-active { background-color: #3B82F6; color: white; }
+        
+        @keyframes rotation { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .animate-slide-in { animation: slideIn 0.3s ease-out; }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+        
+        .view-btn-active { background-color: #8B5CF6; color: white; }
+        
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .toast-success { background: linear-gradient(135deg, #10b981, #059669); }
+        .toast-error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .toast-info { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(124, 58, 237, 0.05));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+        
+        .badge-category {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(124, 58, 237, 0.15));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #c4b5fd;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+        
+        .floating-action {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s ease-out infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
     </style>
 </head>
 <body class="text-slate-300">
 
-    <!-- Decorative Background Blobs -->
-    <div class="absolute top-0 -left-4 w-72 h-72 bg-blue-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-pulse"></div>
-    <div class="absolute bottom-0 -right-4 w-72 h-72 bg-indigo-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-pulse animation-delay-4000"></div>
+    <!-- Enhanced Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-purple-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-pulse"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-violet-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-pulse" style="animation-delay: 2s;"></div>
+        <div class="absolute top-1/2 left-1/2 w-96 h-96 bg-indigo-500 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse" style="animation-delay: 4s;"></div>
+    </div>
 
     <!-- Loading Spinner -->
-    <div id="loading-spinner" class="fixed inset-0 flex items-center justify-center z-50 bg-slate-900"><div class="loader"></div></div>
+    <div id="loading-spinner" class="fixed inset-0 flex items-center justify-center z-50 bg-gradient-to-br from-purple-900/95 to-slate-900/95">
+        <div class="text-center">
+            <div class="loader mb-4"></div>
+            <p class="text-purple-300 font-medium">Memuat dashboard...</p>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <div id="main-container" class="hidden relative container mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen flex flex-col z-10">
-        <header class="text-center mb-8 pt-16 sm:pt-0">
-            <img src="https://i.imgur.com/Oq470WY.png" alt="Logo Aurigo Store" class="mx-auto h-24 w-24 mb-4" onerror="this.onerror=null;this.src='https://placehold.co/96x96/1e293b/ffffff?text=AS';">
-            <h1 class="text-4xl font-bold tracking-tight"><span class="text-blue-400">Aurigo Store</span> <span class="text-white">Tools</span></h1>
+        
+        <!-- Header -->
+        <header class="text-center mb-8 pt-16 sm:pt-0 animate-fade-in">
+            <img src="https://i.imgur.com/Oq470WY.png" alt="Logo Aurigo Store" class="mx-auto h-24 w-24 mb-4 floating-action" onerror="this.onerror=null;this.src='https://placehold.co/96x96/8b5cf6/ffffff?text=AS';">
+            <h1 class="text-5xl font-bold tracking-tight mb-2">
+                <span class="bg-gradient-to-r from-purple-400 to-violet-400 bg-clip-text text-transparent">Aurigo Store</span> 
+                <span class="text-white">Tools</span>
+            </h1>
             <p class="text-slate-400 mt-2">Dashboard internal untuk manajemen proyek dan tools.</p>
+            
+            <!-- Search Bar -->
+            <div class="search-container max-w-2xl mx-auto mt-6">
+                <div class="relative">
+                    <input 
+                        type="search" 
+                        id="search-input" 
+                        class="search-input w-full bg-white/5 border border-purple-500/30 rounded-full px-6 py-3 pl-12 text-white placeholder-slate-400 focus:outline-none focus:border-purple-500 transition-all"
+                        placeholder="Cari tools... (Ctrl + K)"
+                    >
+                    <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
         </header>
 
-        <!-- Announcement Banner -->
-        <div id="announcement-banner" class="hidden glass-effect rounded-lg p-4 mb-8 text-center">
-            <p id="announcement-text" class="text-slate-300"></p>
-        </div>
-
-        <!-- View Controls -->
-        <div id="view-controls" class="flex justify-end items-center mb-6">
-            <div class="flex items-center bg-slate-800/50 rounded-lg p-1 space-x-1">
-                <button id="grid-view-btn" class="view-btn-active p-2 rounded-md transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></button>
-                <button id="list-view-btn" class="p-2 rounded-md transition-colors text-slate-400 hover:bg-slate-700/50"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></button>
+        <!-- Stats Dashboard -->
+        <div id="stats-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 animate-slide-in">
+            <div class="stat-card rounded-lg p-4 backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-sm font-medium">Total Tools</p>
+                        <p id="stat-total" class="text-3xl font-bold text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-purple-500/20 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card rounded-lg p-4 backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-sm font-medium">Disematkan</p>
+                        <p id="stat-pinned" class="text-3xl font-bold text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-yellow-500/20 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card rounded-lg p-4 backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-sm font-medium">Baru (7 Hari)</p>
+                        <p id="stat-new" class="text-3xl font-bold text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-blue-500/20 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card rounded-lg p-4 backdrop-blur-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-slate-400 text-sm font-medium">Kategori</p>
+                        <p id="stat-categories" class="text-3xl font-bold text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-green-500/20 p-3 rounded-lg">
+                        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <main class="flex-grow"><div id="tools-container" class="gap-6 justify-center"></div></main>
+        <!-- Announcement Banner -->
+        <div id="announcement-banner" class="hidden glass-effect-strong rounded-xl p-4 mb-8 text-center border-purple-500/30 animate-slide-in">
+            <div class="flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                </svg>
+                <p id="announcement-text" class="text-slate-200 font-medium"></p>
+            </div>
+        </div>
 
-        <footer class="text-center mt-12 pt-8 border-t border-white/10">
+        <!-- View Controls -->
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+            <!-- Category Filter -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-slate-400 text-sm font-medium">Filter:</span>
+                <select id="category-filter" class="bg-slate-800/50 border border-purple-500/30 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-purple-500 transition-all">
+                    <option value="all">Semua Kategori</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-slate-800/50 rounded-lg p-1 space-x-1 border border-purple-500/30">
+                    <button id="grid-view-btn" class="view-btn-active p-2 rounded-md transition-colors" title="Grid View">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                    </button>
+                    <button id="list-view-btn" class="p-2 rounded-md transition-colors text-slate-400 hover:bg-slate-700/50" title="List View">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools Container -->
+        <main class="flex-grow">
+            <div id="tools-container" class="gap-6 justify-center"></div>
+            <div id="no-results" class="hidden text-center py-12">
+                <svg class="w-16 h-16 mx-auto text-slate-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-slate-400 text-lg">Tidak ada tools yang ditemukan</p>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center mt-12 pt-8 border-t border-purple-500/20">
             <p class="text-slate-500">&copy; 2025 Aurigo Store</p>
             <div class="flex justify-center items-center space-x-6 mt-4 text-slate-400">
-                <a href="https://t.me/aurigostore_bot" target="_blank" class="hover:text-blue-400 transition-colors">Bot Telegram</a><span>&bull;</span>
-                <a href="https://t.me/aurigostore" target="_blank" class="hover:text-blue-400 transition-colors">Admin</a><span>&bull;</span>
-                <a href="https://t.me/aurigostore_group" target="_blank" class="hover:text-blue-400 transition-colors">Grup Diskusi</a>
+                <a href="https://t.me/aurigostore_bot" target="_blank" class="hover:text-purple-400 transition-colors">Bot Telegram</a>
+                <span>&bull;</span>
+                <a href="https://t.me/aurigostore" target="_blank" class="hover:text-purple-400 transition-colors">Admin</a>
+                <span>&bull;</span>
+                <a href="https://t.me/aurigostore_group" target="_blank" class="hover:text-purple-400 transition-colors">Grup Diskusi</a>
             </div>
         </footer>
     </div>
 
-    <button id="admin-button" class="hidden fixed top-6 right-6 bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-full shadow-lg shadow-blue-500/50 transition-transform transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-blue-500 z-20"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg></button>
+    <!-- Admin Button -->
+    <button id="admin-button" class="hidden fixed top-6 right-6 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white p-3 rounded-full shadow-lg shadow-purple-500/50 transition-transform transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-purple-500 z-20 pulse-ring">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+    </button>
 
     <!-- Entry Password Modal -->
-    <div id="entry-password-modal" class="hidden fixed inset-0 bg-slate-900/95 flex items-center justify-center z-[100]">
-        <div class="glass-effect rounded-lg shadow-xl p-8 w-full max-w-sm mx-4">
+    <div id="entry-password-modal" class="hidden fixed inset-0 bg-gradient-to-br from-purple-900/95 to-slate-900/95 modal-backdrop flex items-center justify-center z-[100]">
+        <div class="glass-effect-strong rounded-2xl shadow-2xl p-8 w-full max-w-sm mx-4 animate-slide-in">
             <div class="text-center mb-6">
-                 <img src="https://i.imgur.com/Oq470WY.png" alt="Logo Aurigo Store" class="mx-auto h-20 w-20 mb-4">
-                 <h2 class="text-2xl font-bold text-white">Verifikasi Akses</h2>
-                 <p class="text-slate-400 mt-1">Silakan masukkan password untuk melanjutkan.</p>
+                <img src="https://i.imgur.com/Oq470WY.png" alt="Logo Aurigo Store" class="mx-auto h-20 w-20 mb-4 floating-action">
+                <h2 class="text-2xl font-bold text-white">Verifikasi Akses</h2>
+                <p class="text-slate-400 mt-1">Silakan masukkan password untuk melanjutkan.</p>
             </div>
             <form id="entry-password-form">
                 <label for="entry-password-input" class="sr-only">Password</label>
-                <input type="password" id="entry-password-input" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white text-center focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Password" required>
-                <p id="entry-password-error" class="text-red-400 text-sm mt-2 text-center hidden">Password salah.</p>
+                <input type="password" id="entry-password-input" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-4 py-3 text-white text-center focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Password" required autocomplete="off">
+                <p id="entry-password-error" class="text-red-400 text-sm mt-2 text-center hidden">Password salah. Coba lagi.</p>
                 <div class="mt-6">
-                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white font-semibold transition-colors">Masuk</button>
+                    <button type="submit" class="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 rounded-lg text-white font-semibold transition-all shadow-lg shadow-purple-500/30">Masuk</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="password-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50"><div class="glass-effect rounded-lg shadow-xl p-8 w-full max-w-sm mx-4"><h2 class="text-2xl font-bold mb-4 text-white">Akses Admin</h2><form id="password-form"><label for="password-input" class="block text-slate-300 mb-2">Masukkan Password</label><input type="password" id="password-input" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500" required><p id="password-error" class="text-red-400 text-sm mt-2 hidden">Password salah.</p><div class="mt-6 flex justify-end space-x-4"><button type="button" id="cancel-password" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-md text-white transition-colors">Batal</button><button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white font-semibold transition-colors">Masuk</button></div></form></div></div>
+    <!-- Admin Password Modal -->
+    <div id="password-modal" class="hidden fixed inset-0 bg-black/70 modal-backdrop flex items-center justify-center z-50">
+        <div class="glass-effect-strong rounded-2xl shadow-2xl p-8 w-full max-w-sm mx-4 animate-slide-in">
+            <h2 class="text-2xl font-bold mb-4 text-white">Akses Admin</h2>
+            <form id="password-form">
+                <label for="password-input" class="block text-slate-300 mb-2">Masukkan Password</label>
+                <input type="password" id="password-input" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" required autocomplete="off">
+                <p id="password-error" class="text-red-400 text-sm mt-2 hidden">Password salah.</p>
+                <div class="mt-6 flex justify-end space-x-4">
+                    <button type="button" id="cancel-password" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 rounded-lg text-white font-semibold transition-colors shadow-lg shadow-purple-500/30">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    <div id="admin-panel-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50"><div class="glass-effect rounded-lg shadow-xl p-8 w-full max-w-2xl mx-4 h-full max-h-[90vh] flex flex-col"><div id="admin-list-view" class="flex flex-col h-full"><div class="flex justify-between items-center mb-6 flex-shrink-0"><h2 class="text-2xl font-bold text-white">Panel Admin</h2><div class="flex space-x-2"><button id="edit-announcement-btn" class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 px-4 rounded-md transition-colors">Edit Info</button><button id="new-tool-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition-colors">+ Tool Baru</button></div></div><div id="admin-tools-list" class="space-y-3 overflow-y-auto flex-grow pr-2"></div><div class="flex-shrink-0 pt-6 text-center"><button id="close-admin-panel-list" class="text-slate-400 hover:text-white transition-colors">Tutup</button></div></div><div id="admin-form-view" class="hidden flex flex-col h-full"><div class="flex justify-between items-center mb-6 flex-shrink-0"><h2 id="form-title" class="text-2xl font-bold text-white"></h2><button id="back-to-list-btn" class="text-slate-400 hover:text-white transition-colors">&larr; Kembali</button></div><form id="tool-form" class="flex-grow flex flex-col overflow-hidden"><div class="flex-grow overflow-y-auto pr-2 space-y-4"><input type="hidden" id="edit-id"><div><label for="tool-title" class="block text-slate-300 mb-2 text-sm">Judul Tool</label><input type="text" id="tool-title" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white" required></div><div><label for="tool-url" class="block text-slate-300 mb-2 text-sm">URL Tool</label><input type="url" id="tool-url" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white" required></div><div><label for="tool-icon" class="block text-slate-300 mb-2 text-sm">URL Ikon (Opsional)</label><input type="url" id="tool-icon" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white"></div><div><label for="tool-description" class="block text-slate-300 mb-2 text-sm">Deskripsi</label><textarea id="tool-description" rows="4" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white" required></textarea></div><div class="flex items-center"><input id="tool-pinned" type="checkbox" class="h-4 w-4 bg-slate-700 border-slate-500 rounded text-blue-500 focus:ring-blue-500"><label for="tool-pinned" class="ml-2 text-sm text-slate-300">Sematkan (Pin) Tool ini</label></div></div><div class="flex-shrink-0 pt-4"><button type="submit" id="submit-tool-button" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white font-semibold"></button></div></form></div></div></div>
+    <!-- Admin Panel Modal -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 bg-black/70 modal-backdrop flex items-center justify-center z-50 p-4">
+        <div class="glass-effect-strong rounded-2xl shadow-2xl p-8 w-full max-w-4xl h-full max-h-[90vh] flex flex-col animate-slide-in">
+            
+            <!-- Admin List View -->
+            <div id="admin-list-view" class="flex flex-col h-full">
+                <div class="flex justify-between items-center mb-6 flex-shrink-0">
+                    <h2 class="text-3xl font-bold text-white">Panel Admin</h2>
+                    <div class="flex space-x-2">
+                        <button id="import-data-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors shadow-lg" title="Import Data">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                        </button>
+                        <button id="export-data-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors shadow-lg" title="Export Data">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                        </button>
+                        <button id="edit-announcement-btn" class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors shadow-lg">Edit Info</button>
+                        <button id="new-tool-btn" class="bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors shadow-lg">+ Tool Baru</button>
+                    </div>
+                </div>
+                
+                <div id="admin-tools-list" class="space-y-3 overflow-y-auto flex-grow pr-2"></div>
+                
+                <div class="flex-shrink-0 pt-6 text-center">
+                    <button id="close-admin-panel-list" class="text-slate-400 hover:text-white transition-colors font-medium">Tutup</button>
+                </div>
+            </div>
+
+            <!-- Admin Form View -->
+            <div id="admin-form-view" class="hidden flex flex-col h-full">
+                <div class="flex justify-between items-center mb-6 flex-shrink-0">
+                    <h2 id="form-title" class="text-3xl font-bold text-white"></h2>
+                    <button id="back-to-list-btn" class="text-slate-400 hover:text-white transition-colors font-medium">&larr; Kembali</button>
+                </div>
+                
+                <form id="tool-form" class="flex-grow flex flex-col overflow-hidden">
+                    <div class="flex-grow overflow-y-auto pr-2 space-y-4">
+                        <input type="hidden" id="edit-id">
+                        
+                        <div>
+                            <label for="tool-title" class="block text-slate-300 mb-2 text-sm font-medium">Judul Tool</label>
+                            <input type="text" id="tool-title" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                        </div>
+                        
+                        <div>
+                            <label for="tool-url" class="block text-slate-300 mb-2 text-sm font-medium">URL Tool</label>
+                            <input type="url" id="tool-url" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                        </div>
+                        
+                        <div>
+                            <label for="tool-icon" class="block text-slate-300 mb-2 text-sm font-medium">URL Ikon (Opsional)</label>
+                            <input type="url" id="tool-icon" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label for="tool-description" class="block text-slate-300 mb-2 text-sm font-medium">Deskripsi</label>
+                            <textarea id="tool-description" rows="4" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" required></textarea>
+                        </div>
+                        
+                        <div>
+                            <label for="tool-category" class="block text-slate-300 mb-2 text-sm font-medium">Kategori</label>
+                            <input type="text" id="tool-category" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Contoh: Desain, Development, Marketing">
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <input id="tool-pinned" type="checkbox" class="h-4 w-4 bg-slate-700 border-slate-500 rounded text-purple-500 focus:ring-purple-500">
+                            <label for="tool-pinned" class="ml-2 text-sm text-slate-300">Sematkan (Pin) Tool ini</label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-shrink-0 pt-4">
+                        <button type="submit" id="submit-tool-button" class="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 rounded-lg text-white font-semibold shadow-lg shadow-purple-500/30 transition-all"></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
     
-    <div id="announcement-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50"><div class="glass-effect rounded-lg shadow-xl p-8 w-full max-w-lg mx-4"><h2 class="text-2xl font-bold mb-4 text-white">Edit Papan Pengumuman</h2><form id="announcement-form"><label for="announcement-input" class="block text-slate-300 mb-2">Teks Pengumuman</label><textarea id="announcement-input" rows="4" class="w-full bg-white/5 border border-white/20 rounded-md px-3 py-2 text-white"></textarea><div class="mt-6 flex justify-end space-x-4"><button type="button" id="cancel-announcement" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-md text-white">Batal</button><button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md text-white font-semibold">Simpan</button></div></form></div></div>
+    <!-- Announcement Modal -->
+    <div id="announcement-modal" class="hidden fixed inset-0 bg-black/70 modal-backdrop flex items-center justify-center z-50">
+        <div class="glass-effect-strong rounded-2xl shadow-2xl p-8 w-full max-w-lg mx-4 animate-slide-in">
+            <h2 class="text-2xl font-bold mb-4 text-white">Edit Papan Pengumuman</h2>
+            <form id="announcement-form">
+                <label for="announcement-input" class="block text-slate-300 mb-2 font-medium">Teks Pengumuman</label>
+                <textarea id="announcement-input" rows="4" class="w-full bg-white/5 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                <div class="mt-6 flex justify-end space-x-4">
+                    <button type="button" id="cancel-announcement" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 rounded-lg text-white font-semibold shadow-lg shadow-purple-500/30">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirm-dialog" class="hidden fixed inset-0 bg-black/70 modal-backdrop flex items-center justify-center z-[60]">
+        <div class="glass-effect-strong rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4 animate-slide-in">
+            <div class="text-center mb-6">
+                <div class="mx-auto w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <h3 id="confirm-title" class="text-xl font-bold text-white mb-2"></h3>
+                <p id="confirm-message" class="text-slate-400"></p>
+            </div>
+            <div class="flex gap-3">
+                <button id="confirm-cancel" class="flex-1 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors">Batal</button>
+                <button id="confirm-ok" class="flex-1 px-4 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 rounded-lg text-white font-semibold transition-colors shadow-lg">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for Import -->
+    <input type="file" id="import-file-input" accept=".json" class="hidden">
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc, query, orderBy, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        const firebaseConfig = { apiKey: "AIzaSyBWFZYuPzAUUi459b46oh8PJFGXCHJJPwQ", authDomain: "aurigostore-3bc85.firebaseapp.com", projectId: "aurigostore-3bc85", storageBucket: "aurigostore-3bc85.appspot.com", messagingSenderId: "282567746487", appId: "1:282567746487:web:d1f015e944496278a7fe32" };
+        const firebaseConfig = { 
+            apiKey: "AIzaSyBWFZYuPzAUUi459b46oh8PJFGXCHJJPwQ", 
+            authDomain: "aurigostore-3bc85.firebaseapp.com", 
+            projectId: "aurigostore-3bc85", 
+            storageBucket: "aurigostore-3bc85.appspot.com", 
+            messagingSenderId: "282567746487", 
+            appId: "1:282567746487:web:d1f015e944496278a7fe32" 
+        };
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -123,14 +487,19 @@
 
         const ADMIN_PASSWORD = 'admin123';
         const ENTRY_PASSWORD = 'asproject';
+        
         let toolsCache = [];
+        let filteredTools = [];
         let currentView = 'grid';
         let unsubscribeFromTools, unsubscribeFromAnnouncement;
+        let formSubmitTimeout;
 
+        // DOM Elements
         const dom = {
             loadingSpinner: document.getElementById('loading-spinner'),
             mainContainer: document.getElementById('main-container'),
             toolsContainer: document.getElementById('tools-container'),
+            noResults: document.getElementById('no-results'),
             adminButton: document.getElementById('admin-button'),
             passwordModal: document.getElementById('password-modal'),
             passwordForm: document.getElementById('password-form'),
@@ -148,6 +517,7 @@
             toolUrl: document.getElementById('tool-url'),
             toolIcon: document.getElementById('tool-icon'),
             toolDescription: document.getElementById('tool-description'),
+            toolCategory: document.getElementById('tool-category'),
             toolPinned: document.getElementById('tool-pinned'),
             submitToolBtn: document.getElementById('submit-tool-button'),
             adminToolsList: document.getElementById('admin-tools-list'),
@@ -166,63 +536,144 @@
             entryPasswordForm: document.getElementById('entry-password-form'),
             entryPasswordInput: document.getElementById('entry-password-input'),
             entryPasswordError: document.getElementById('entry-password-error'),
+            searchInput: document.getElementById('search-input'),
+            categoryFilter: document.getElementById('category-filter'),
+            statTotal: document.getElementById('stat-total'),
+            statPinned: document.getElementById('stat-pinned'),
+            statNew: document.getElementById('stat-new'),
+            statCategories: document.getElementById('stat-categories'),
+            exportDataBtn: document.getElementById('export-data-btn'),
+            importDataBtn: document.getElementById('import-data-btn'),
+            importFileInput: document.getElementById('import-file-input'),
+            confirmDialog: document.getElementById('confirm-dialog'),
+            confirmTitle: document.getElementById('confirm-title'),
+            confirmMessage: document.getElementById('confirm-message'),
+            confirmOk: document.getElementById('confirm-ok'),
+            confirmCancel: document.getElementById('confirm-cancel'),
         };
 
-        const defaultIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 text-slate-500"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>`;
+        // Default Icon SVG
+        const defaultIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 text-purple-500"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>`;
 
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Confirmation Dialog
+        function showConfirm(title, message) {
+            return new Promise((resolve) => {
+                dom.confirmTitle.textContent = title;
+                dom.confirmMessage.textContent = message;
+                dom.confirmDialog.classList.remove('hidden');
+                
+                const handleOk = () => {
+                    cleanup();
+                    resolve(true);
+                };
+                
+                const handleCancel = () => {
+                    cleanup();
+                    resolve(false);
+                };
+                
+                const cleanup = () => {
+                    dom.confirmDialog.classList.add('hidden');
+                    dom.confirmOk.removeEventListener('click', handleOk);
+                    dom.confirmCancel.removeEventListener('click', handleCancel);
+                };
+                
+                dom.confirmOk.addEventListener('click', handleOk);
+                dom.confirmCancel.addEventListener('click', handleCancel);
+            });
+        }
+
+        // Initialize App
         function startApp() {
             onAuthStateChanged(auth, user => {
                 if (user) {
+                    // Cleanup previous listeners
                     if (unsubscribeFromTools) unsubscribeFromTools();
                     if (unsubscribeFromAnnouncement) unsubscribeFromAnnouncement();
+                    
                     unsubscribeFromTools = listenForTools();
                     unsubscribeFromAnnouncement = listenForAnnouncement();
                 } else {
-                    signInAnonymously(auth).catch(console.error);
+                    signInAnonymously(auth).catch(err => {
+                        console.error("Auth error:", err);
+                        showToast('Gagal autentikasi. Silakan refresh halaman.', 'error');
+                    });
                 }
             });
         }
 
-        if (sessionStorage.getItem('isVerified') === 'true') {
+        // Entry Password Check
+        if (localStorage.getItem('isVerified') === 'true') {
             startApp();
         } else {
             dom.loadingSpinner.style.display = 'none';
             dom.entryPasswordModal.classList.remove('hidden');
             dom.entryPasswordModal.style.display = 'flex';
+            dom.entryPasswordInput.focus();
         }
 
+        // Entry Password Form
         dom.entryPasswordForm.addEventListener('submit', (e) => {
             e.preventDefault();
             dom.entryPasswordError.classList.add('hidden');
+            
             if (dom.entryPasswordInput.value === ENTRY_PASSWORD) {
-                sessionStorage.setItem('isVerified', 'true');
+                localStorage.setItem('isVerified', 'true');
                 dom.entryPasswordModal.style.display = 'none';
                 dom.loadingSpinner.style.display = 'flex';
                 startApp();
+                showToast('Selamat datang! 👋', 'success');
             } else {
                 dom.entryPasswordError.classList.remove('hidden');
+                dom.entryPasswordInput.value = '';
+                dom.entryPasswordInput.focus();
             }
         });
 
-
+        // Listen for Tools
         const listenForTools = () => {
             const q = query(collection(db, 'shared_tools'), orderBy('createdAt', 'desc'));
             return onSnapshot(q, (snapshot) => {
-                toolsCache = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                toolsCache = snapshot.docs.map(doc => ({ 
+                    id: doc.id, 
+                    ...doc.data() 
+                }));
+                
+                filteredTools = [...toolsCache];
+                updateStats();
+                updateCategoryFilter();
                 renderContent();
                 renderAdminList(toolsCache);
+                
                 dom.loadingSpinner.style.display = 'none';
                 dom.mainContainer.classList.remove('hidden');
                 dom.mainContainer.style.display = 'flex';
                 dom.adminButton.classList.remove('hidden');
-            }, console.error);
+            }, err => {
+                console.error("Firestore error:", err);
+                showToast('Gagal memuat data. Silakan refresh halaman.', 'error');
+            });
         };
         
+        // Listen for Announcement
         const listenForAnnouncement = () => {
             const announcementRef = doc(db, 'site_info', 'announcement');
             return onSnapshot(announcementRef, (doc) => {
                 const data = doc.data();
-                if (data && data.text) {
+                if (data && data.text && data.text.trim()) {
                     dom.announcementText.textContent = data.text;
                     dom.announcementBanner.classList.remove('hidden');
                 } else {
@@ -231,118 +682,379 @@
             });
         };
 
+        // Update Statistics
+        function updateStats() {
+            const total = toolsCache.length;
+            const pinned = toolsCache.filter(t => t.isPinned).length;
+            const newTools = toolsCache.filter(t => {
+                if (!t.createdAt) return false;
+                const created = t.createdAt.toDate();
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return created > weekAgo;
+            }).length;
+            
+            const categories = new Set(toolsCache.map(t => t.category).filter(Boolean));
+            
+            dom.statTotal.textContent = total;
+            dom.statPinned.textContent = pinned;
+            dom.statNew.textContent = newTools;
+            dom.statCategories.textContent = categories.size;
+        }
+
+        // Update Category Filter
+        function updateCategoryFilter() {
+            const categories = new Set(toolsCache.map(t => t.category).filter(Boolean));
+            const currentValue = dom.categoryFilter.value;
+            
+            dom.categoryFilter.innerHTML = '<option value="all">Semua Kategori</option>';
+            
+            [...categories].sort().forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                dom.categoryFilter.appendChild(option);
+            });
+            
+            dom.categoryFilter.value = currentValue;
+        }
+
+        // Filter Tools
+        function filterTools() {
+            const searchTerm = dom.searchInput.value.toLowerCase().trim();
+            const selectedCategory = dom.categoryFilter.value;
+            
+            filteredTools = toolsCache.filter(tool => {
+                const matchesSearch = !searchTerm || 
+                    tool.title.toLowerCase().includes(searchTerm) ||
+                    tool.description.toLowerCase().includes(searchTerm) ||
+                    (tool.category && tool.category.toLowerCase().includes(searchTerm));
+                
+                const matchesCategory = selectedCategory === 'all' || tool.category === selectedCategory;
+                
+                return matchesSearch && matchesCategory;
+            });
+            
+            renderContent();
+        }
+
+        // Search Input
+        dom.searchInput.addEventListener('input', filterTools);
+        dom.categoryFilter.addEventListener('change', filterTools);
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K: Focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                dom.searchInput.focus();
+            }
+            
+            // Escape: Close modals
+            if (e.key === 'Escape') {
+                if (!dom.passwordModal.classList.contains('hidden')) {
+                    dom.cancelPassword.click();
+                }
+                if (!dom.adminPanel.classList.contains('hidden')) {
+                    if (!dom.adminForm.classList.contains('hidden')) {
+                        dom.backToListBtn.click();
+                    } else {
+                        dom.closeAdminListBtn.click();
+                    }
+                }
+                if (!dom.announcementModal.classList.contains('hidden')) {
+                    dom.cancelAnnouncement.click();
+                }
+            }
+        });
+
+        // Render Content
         const renderContent = () => {
             if (currentView === 'grid') {
                 dom.toolsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-center';
-                renderGrid(toolsCache);
+                renderGrid(filteredTools);
             } else {
                 dom.toolsContainer.className = 'space-y-4';
-                renderList(toolsCache);
+                renderList(filteredTools);
             }
         };
 
+        // Sort Tools
         const sortTools = (tools) => {
-            return [...tools].sort((a, b) => (b.isPinned || false) - (a.isPinned || false) || b.createdAt.toMillis() - a.createdAt.toMillis());
+            return [...tools].sort((a, b) => {
+                // Pinned first
+                if ((b.isPinned || false) !== (a.isPinned || false)) {
+                    return (b.isPinned || false) - (a.isPinned || false);
+                }
+                // Then by date
+                return b.createdAt.toMillis() - a.createdAt.toMillis();
+            });
         };
 
+        // Check if tool is new (< 7 days)
+        const isNewTool = (tool) => {
+            if (!tool.createdAt) return false;
+            const created = tool.createdAt.toDate();
+            const weekAgo = new Date();
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            return created > weekAgo;
+        };
+
+        // Render Grid View
         const renderGrid = (tools) => {
             dom.toolsContainer.innerHTML = '';
+            dom.noResults.classList.add('hidden');
+            
             if (tools.length === 0) {
-                dom.toolsContainer.innerHTML = `<p class="text-slate-400 col-span-full text-center">Belum ada tools.</p>`;
+                dom.noResults.classList.remove('hidden');
                 return;
             }
+            
             sortTools(tools).forEach(tool => {
-                const isNew = tool.createdAt && (new Date() - tool.createdAt.toDate()) < 7 * 24 * 60 * 60 * 1000;
-                const toolCard = `
-                    <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="relative block glass-effect p-6 rounded-lg shadow-lg hover:shadow-blue-500/30 hover:border-blue-500 transition-all duration-300 transform hover:-translate-y-1">
-                        ${tool.isPinned ? `<div class="absolute top-3 right-3 text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path></svg></div>` : ''}
-                        ${isNew ? `<span class="absolute top-2 left-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full">Baru</span>` : ''}
-                        <div class="flex items-center mb-4">
-                            ${tool.iconUrl ? `<img src="${tool.iconUrl}" class="w-8 h-8 mr-4" onerror="this.outerHTML='${defaultIcon}'">` : defaultIcon}
-                            <h3 class="text-xl font-bold text-white">${tool.title}</h3>
-                        </div>
-                        <p class="text-slate-400 text-sm">${tool.description}</p>
-                    </a>`;
-                dom.toolsContainer.innerHTML += toolCard;
+                const isNew = isNewTool(tool);
+                const categoryBadge = tool.category ? `<span class="badge-category">${tool.category}</span>` : '';
+                
+                const toolCard = document.createElement('a');
+                toolCard.href = tool.url;
+                toolCard.target = '_blank';
+                toolCard.rel = 'noopener noreferrer';
+                toolCard.className = 'relative block glass-effect p-6 rounded-xl shadow-lg hover:shadow-purple-500/30 hover:border-purple-500 transition-all duration-300 transform hover:-translate-y-1';
+                
+                toolCard.innerHTML = `
+                    ${tool.isPinned ? `<div class="absolute top-3 right-3 text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path></svg></div>` : ''}
+                    ${isNew ? `<span class="absolute top-2 left-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold px-2 py-1 rounded-full">Baru</span>` : ''}
+                    <div class="flex items-center mb-4">
+                        ${tool.iconUrl ? `<img src="${tool.iconUrl}" class="w-8 h-8 mr-4" alt="${tool.title}">` : `<div class="mr-4">${defaultIcon}</div>`}
+                        <h3 class="text-xl font-bold text-white">${tool.title}</h3>
+                    </div>
+                    <p class="text-slate-400 text-sm mb-3">${tool.description}</p>
+                    ${categoryBadge}
+                `;
+                
+                // Handle icon error
+                if (tool.iconUrl) {
+                    const img = toolCard.querySelector('img');
+                    if (img) {
+                        img.onerror = function() {
+                            const iconDiv = document.createElement('div');
+                            iconDiv.className = 'mr-4';
+                            iconDiv.innerHTML = defaultIcon;
+                            this.parentElement.replaceChild(iconDiv, this);
+                        };
+                    }
+                }
+                
+                dom.toolsContainer.appendChild(toolCard);
             });
         };
 
+        // Render List View
         const renderList = (tools) => {
             dom.toolsContainer.innerHTML = '';
+            dom.noResults.classList.add('hidden');
+            
             if (tools.length === 0) {
-                dom.toolsContainer.innerHTML = `<p class="text-slate-400 text-center">Belum ada tools.</p>`;
+                dom.noResults.classList.remove('hidden');
                 return;
             }
+            
             sortTools(tools).forEach(tool => {
-                const isNew = tool.createdAt && (new Date() - tool.createdAt.toDate()) < 7 * 24 * 60 * 60 * 1000;
-                const listItem = `
-                    <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="flex items-center glass-effect p-4 rounded-lg shadow-lg hover:shadow-blue-500/30 hover:border-blue-500 transition-all duration-300">
-                        ${tool.iconUrl ? `<img src="${tool.iconUrl}" class="w-8 h-8 mr-4 flex-shrink-0" onerror="this.outerHTML='${defaultIcon}'">` : `<div class="mr-4 flex-shrink-0">${defaultIcon}</div>`}
-                        <div class="flex-grow"><h3 class="font-bold text-white">${tool.title}</h3><p class="text-slate-400 text-sm">${tool.description}</p></div>
-                        <div class="flex items-center flex-shrink-0 ml-4">
-                            ${isNew ? `<span class="bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full mr-4">Baru</span>` : ''}
-                            ${tool.isPinned ? `<div class="text-yellow-400 mr-4"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path></svg></div>` : ''}
-                        </div>
-                    </a>`;
-                dom.toolsContainer.innerHTML += listItem;
+                const isNew = isNewTool(tool);
+                const categoryBadge = tool.category ? `<span class="badge-category mr-2">${tool.category}</span>` : '';
+                
+                const listItem = document.createElement('a');
+                listItem.href = tool.url;
+                listItem.target = '_blank';
+                listItem.rel = 'noopener noreferrer';
+                listItem.className = 'flex items-center glass-effect p-4 rounded-xl shadow-lg hover:shadow-purple-500/30 hover:border-purple-500 transition-all duration-300';
+                
+                listItem.innerHTML = `
+                    ${tool.iconUrl ? `<img src="${tool.iconUrl}" class="w-8 h-8 mr-4 flex-shrink-0" alt="${tool.title}">` : `<div class="mr-4 flex-shrink-0">${defaultIcon}</div>`}
+                    <div class="flex-grow min-w-0">
+                        <h3 class="font-bold text-white truncate">${tool.title}</h3>
+                        <p class="text-slate-400 text-sm truncate">${tool.description}</p>
+                        ${tool.category ? `<div class="mt-1">${categoryBadge}</div>` : ''}
+                    </div>
+                    <div class="flex items-center flex-shrink-0 ml-4 gap-2">
+                        ${isNew ? `<span class="bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold px-2 py-1 rounded-full whitespace-nowrap">Baru</span>` : ''}
+                        ${tool.isPinned ? `<div class="text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path></svg></div>` : ''}
+                    </div>
+                `;
+                
+                // Handle icon error
+                if (tool.iconUrl) {
+                    const img = listItem.querySelector('img');
+                    if (img) {
+                        img.onerror = function() {
+                            const iconDiv = document.createElement('div');
+                            iconDiv.className = 'mr-4 flex-shrink-0';
+                            iconDiv.innerHTML = defaultIcon;
+                            this.parentElement.replaceChild(iconDiv, this);
+                        };
+                    }
+                }
+                
+                dom.toolsContainer.appendChild(listItem);
             });
         };
         
+        // Render Admin List
         const renderAdminList = (tools) => {
             dom.adminToolsList.innerHTML = '';
+            
+            if (tools.length === 0) {
+                dom.adminToolsList.innerHTML = '<p class="text-slate-400 text-center py-8">Belum ada tools.</p>';
+                return;
+            }
+            
             sortTools(tools).forEach(tool => {
-                const listItem = `<div class="flex items-center justify-between bg-white/5 p-3 rounded-md border border-white/10"><div class="flex items-center flex-grow pr-2">${tool.isPinned ? `<div class="text-yellow-400 mr-3 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path></svg></div>` : ''}<p class="font-semibold text-white truncate">${tool.title}</p></div><div class="flex items-center flex-shrink-0"><button data-id="${tool.id}" class="edit-btn p-2 text-slate-400 hover:text-yellow-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" /></svg></button><button data-id="${tool.id}" class="delete-btn p-2 text-slate-400 hover:text-red-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button></div></div>`;
-                dom.adminToolsList.innerHTML += listItem;
+                const categoryBadge = tool.category ? `<span class="text-xs text-purple-400 ml-2">(${tool.category})</span>` : '';
+                
+                const listItem = document.createElement('div');
+                listItem.className = 'flex items-center justify-between bg-white/5 p-3 rounded-lg border border-purple-500/20 hover:border-purple-500/40 transition-colors';
+                
+                listItem.innerHTML = `
+                    <div class="flex items-center flex-grow pr-2 min-w-0">
+                        ${tool.isPinned ? `<div class="text-yellow-400 mr-3 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"></path></svg></div>` : ''}
+                        <p class="font-semibold text-white truncate">${tool.title}${categoryBadge}</p>
+                    </div>
+                    <div class="flex items-center flex-shrink-0 gap-1">
+                        <button data-id="${tool.id}" class="edit-btn p-2 text-slate-400 hover:text-yellow-400 transition-colors" title="Edit">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L15.232 5.232z" />
+                            </svg>
+                        </button>
+                        <button data-id="${tool.id}" class="delete-btn p-2 text-slate-400 hover:text-red-400 transition-colors" title="Hapus">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                dom.adminToolsList.appendChild(listItem);
             });
         };
 
-        const showListView = () => { dom.adminList.classList.remove('hidden'); dom.adminForm.classList.add('hidden'); };
-        const showFormView = () => { dom.adminList.classList.add('hidden'); dom.adminForm.classList.remove('hidden'); };
-        const resetForm = () => { dom.toolForm.reset(); dom.editId.value = ''; dom.formTitle.textContent = 'Tambah Tool Baru'; dom.submitToolBtn.textContent = 'Simpan Tool'; };
-        const closeAdminPanel = () => { dom.adminPanel.classList.add('hidden'); resetForm(); };
-
-        dom.adminButton.addEventListener('click', () => { dom.passwordModal.classList.remove('hidden'); dom.passwordInput.focus(); });
-        dom.cancelPassword.addEventListener('click', () => { dom.passwordModal.classList.add('hidden'); dom.passwordForm.reset(); dom.passwordError.classList.add('hidden'); });
+        // Admin Panel Functions
+        const showListView = () => { 
+            dom.adminList.classList.remove('hidden'); 
+            dom.adminForm.classList.add('hidden'); 
+        };
         
+        const showFormView = () => { 
+            dom.adminList.classList.add('hidden'); 
+            dom.adminForm.classList.remove('hidden'); 
+        };
+        
+        const resetForm = () => { 
+            dom.toolForm.reset(); 
+            dom.editId.value = ''; 
+            dom.formTitle.textContent = 'Tambah Tool Baru'; 
+            dom.submitToolBtn.textContent = 'Simpan Tool'; 
+        };
+        
+        const closeAdminPanel = () => { 
+            dom.adminPanel.classList.add('hidden'); 
+            resetForm(); 
+            showListView();
+        };
+
+        // Admin Button Click
+        dom.adminButton.addEventListener('click', () => { 
+            dom.passwordModal.classList.remove('hidden'); 
+            dom.passwordInput.focus(); 
+        });
+        
+        dom.cancelPassword.addEventListener('click', () => { 
+            dom.passwordModal.classList.add('hidden'); 
+            dom.passwordForm.reset(); 
+            dom.passwordError.classList.add('hidden'); 
+        });
+        
+        // Admin Password Form
         dom.passwordForm.addEventListener('submit', (e) => {
             e.preventDefault();
+            
             if (dom.passwordInput.value === ADMIN_PASSWORD) {
                 dom.passwordModal.classList.add('hidden');
                 dom.passwordForm.reset();
                 dom.passwordError.classList.add('hidden');
                 dom.adminPanel.classList.remove('hidden');
                 showListView();
+                showToast('Selamat datang, Admin! 🔐', 'success');
             } else {
                 dom.passwordError.classList.remove('hidden');
+                dom.passwordInput.value = '';
+                dom.passwordInput.focus();
             }
         });
 
+        // Admin Panel Controls
         dom.closeAdminListBtn.addEventListener('click', closeAdminPanel);
-        dom.backToListBtn.addEventListener('click', showListView);
-        dom.newToolBtn.addEventListener('click', () => { resetForm(); showFormView(); });
-
-        dom.toolForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const id = dom.editId.value;
-            const toolData = {
-                title: dom.toolTitle.value,
-                url: dom.toolUrl.value,
-                description: dom.toolDescription.value,
-                iconUrl: dom.toolIcon.value,
-                isPinned: dom.toolPinned.checked,
-                createdAt: new Date()
-            };
-
-            try {
-                if (id) {
-                    await updateDoc(doc(db, 'shared_tools', id), toolData);
-                } else {
-                    await addDoc(collection(db, 'shared_tools'), toolData);
-                }
-                showListView();
-            } catch (error) { console.error("Error saving tool:", error); }
+        dom.backToListBtn.addEventListener('click', () => {
+            showListView();
+            resetForm();
+        });
+        dom.newToolBtn.addEventListener('click', () => { 
+            resetForm(); 
+            showFormView(); 
         });
 
+        // Tool Form Submit with Debounce
+        dom.toolForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Prevent double submission
+            if (formSubmitTimeout) {
+                showToast('Mohon tunggu...', 'info');
+                return;
+            }
+            
+            const id = dom.editId.value;
+            const toolData = {
+                title: dom.toolTitle.value.trim(),
+                url: dom.toolUrl.value.trim(),
+                description: dom.toolDescription.value.trim(),
+                iconUrl: dom.toolIcon.value.trim(),
+                category: dom.toolCategory.value.trim() || null,
+                isPinned: dom.toolPinned.checked,
+                createdAt: id ? undefined : new Date(),
+                updatedAt: new Date()
+            };
+
+            // Remove undefined values
+            Object.keys(toolData).forEach(key => toolData[key] === undefined && delete toolData[key]);
+
+            try {
+                dom.submitToolBtn.disabled = true;
+                dom.submitToolBtn.textContent = id ? 'Menyimpan...' : 'Menambahkan...';
+                
+                if (id) {
+                    await updateDoc(doc(db, 'shared_tools', id), toolData);
+                    showToast('Tool berhasil diupdate! ✅', 'success');
+                } else {
+                    await addDoc(collection(db, 'shared_tools'), toolData);
+                    showToast('Tool berhasil ditambahkan! ✨', 'success');
+                }
+                
+                showListView();
+                resetForm();
+            } catch (error) { 
+                console.error("Error saving tool:", error); 
+                showToast('Gagal menyimpan tool. Coba lagi.', 'error');
+            } finally {
+                dom.submitToolBtn.disabled = false;
+                dom.submitToolBtn.textContent = id ? 'Update Tool' : 'Simpan Tool';
+                
+                // Debounce for 2 seconds
+                formSubmitTimeout = setTimeout(() => {
+                    formSubmitTimeout = null;
+                }, 2000);
+            }
+        });
+
+        // Admin Tools List Actions (Edit/Delete)
         dom.adminToolsList.addEventListener('click', async (e) => {
             const editBtn = e.target.closest('.edit-btn');
             const deleteBtn = e.target.closest('.delete-btn');
@@ -350,12 +1062,14 @@
             if (editBtn) {
                 const id = editBtn.dataset.id;
                 const toolToEdit = toolsCache.find(tool => tool.id === id);
+                
                 if (toolToEdit) {
                     dom.editId.value = toolToEdit.id;
                     dom.toolTitle.value = toolToEdit.title;
                     dom.toolUrl.value = toolToEdit.url;
                     dom.toolIcon.value = toolToEdit.iconUrl || '';
                     dom.toolDescription.value = toolToEdit.description;
+                    dom.toolCategory.value = toolToEdit.category || '';
                     dom.toolPinned.checked = toolToEdit.isPinned || false;
                     dom.formTitle.textContent = 'Edit Tool';
                     dom.submitToolBtn.textContent = 'Update Tool';
@@ -365,46 +1079,175 @@
 
             if (deleteBtn) {
                 const id = deleteBtn.dataset.id;
-                if (confirm('Anda yakin ingin menghapus tool ini?')) {
-                    try { await deleteDoc(doc(db, 'shared_tools', id)); } catch (error) { console.error("Error deleting tool:", error); }
+                const toolToDelete = toolsCache.find(tool => tool.id === id);
+                
+                if (toolToDelete) {
+                    const confirmed = await showConfirm(
+                        'Hapus Tool?',
+                        `Anda yakin ingin menghapus "${toolToDelete.title}"? Tindakan ini tidak dapat dibatalkan.`
+                    );
+                    
+                    if (confirmed) {
+                        try {
+                            await deleteDoc(doc(db, 'shared_tools', id));
+                            showToast('Tool berhasil dihapus! 🗑️', 'success');
+                        } catch (error) { 
+                            console.error("Error deleting tool:", error); 
+                            showToast('Gagal menghapus tool. Coba lagi.', 'error');
+                        }
+                    }
                 }
             }
         });
         
+        // View Toggle Buttons
         dom.gridViewBtn.addEventListener('click', () => {
             currentView = 'grid';
             dom.gridViewBtn.classList.add('view-btn-active', 'text-white');
+            dom.gridViewBtn.classList.remove('text-slate-400');
             dom.listViewBtn.classList.remove('view-btn-active', 'text-white');
+            dom.listViewBtn.classList.add('text-slate-400');
             renderContent();
         });
 
         dom.listViewBtn.addEventListener('click', () => {
             currentView = 'list';
             dom.listViewBtn.classList.add('view-btn-active', 'text-white');
+            dom.listViewBtn.classList.remove('text-slate-400');
             dom.gridViewBtn.classList.remove('view-btn-active', 'text-white');
+            dom.gridViewBtn.classList.add('text-slate-400');
             renderContent();
         });
 
+        // Announcement Modal
         dom.editAnnouncementBtn.addEventListener('click', async () => {
             const announcementRef = doc(db, 'site_info', 'announcement');
-            const docSnap = await getDoc(announcementRef);
-            dom.announcementInput.value = docSnap.exists() ? docSnap.data().text : '';
-            dom.announcementModal.classList.remove('hidden');
+            try {
+                const docSnap = await getDoc(announcementRef);
+                dom.announcementInput.value = docSnap.exists() ? docSnap.data().text || '' : '';
+                dom.announcementModal.classList.remove('hidden');
+                dom.announcementInput.focus();
+            } catch (error) {
+                console.error("Error loading announcement:", error);
+                showToast('Gagal memuat pengumuman.', 'error');
+            }
         });
         
-        dom.cancelAnnouncement.addEventListener('click', () => dom.announcementModal.classList.add('hidden'));
+        dom.cancelAnnouncement.addEventListener('click', () => {
+            dom.announcementModal.classList.add('hidden');
+        });
         
         dom.announcementForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const announcementRef = doc(db, 'site_info', 'announcement');
+            
             try {
-                await setDoc(announcementRef, { text: dom.announcementInput.value });
+                await setDoc(announcementRef, { 
+                    text: dom.announcementInput.value.trim(),
+                    updatedAt: new Date()
+                });
                 dom.announcementModal.classList.add('hidden');
+                showToast('Pengumuman berhasil disimpan! 📢', 'success');
             } catch (error) {
                 console.error("Error saving announcement:", error);
+                showToast('Gagal menyimpan pengumuman.', 'error');
             }
         });
+
+        // Export Data Feature
+        dom.exportDataBtn.addEventListener('click', () => {
+            try {
+                const exportData = {
+                    version: '1.0',
+                    exportDate: new Date().toISOString(),
+                    totalTools: toolsCache.length,
+                    tools: toolsCache.map(tool => ({
+                        ...tool,
+                        createdAt: tool.createdAt ? tool.createdAt.toDate().toISOString() : null,
+                        updatedAt: tool.updatedAt ? tool.updatedAt.toDate().toISOString() : null
+                    }))
+                };
+                
+                const json = JSON.stringify(exportData, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `aurigo-tools-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast(`${toolsCache.length} tools berhasil diexport! 📦`, 'success');
+            } catch (error) {
+                console.error("Export error:", error);
+                showToast('Gagal export data.', 'error');
+            }
+        });
+
+        // Import Data Feature
+        dom.importDataBtn.addEventListener('click', () => {
+            dom.importFileInput.click();
+        });
+
+        dom.importFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+                
+                if (!data.tools || !Array.isArray(data.tools)) {
+                    throw new Error('Format file tidak valid');
+                }
+
+                const confirmed = await showConfirm(
+                    'Import Data?',
+                    `Akan mengimport ${data.tools.length} tools. Tools yang sudah ada tidak akan ditimpa. Lanjutkan?`
+                );
+
+                if (!confirmed) {
+                    dom.importFileInput.value = '';
+                    return;
+                }
+
+                let imported = 0;
+                const batch = [];
+
+                for (const tool of data.tools) {
+                    const toolData = {
+                        title: tool.title,
+                        url: tool.url,
+                        description: tool.description,
+                        iconUrl: tool.iconUrl || '',
+                        category: tool.category || null,
+                        isPinned: tool.isPinned || false,
+                        createdAt: new Date()
+                    };
+
+                    batch.push(addDoc(collection(db, 'shared_tools'), toolData));
+                    imported++;
+                }
+
+                await Promise.all(batch);
+                showToast(`${imported} tools berhasil diimport! 📥`, 'success');
+                dom.importFileInput.value = '';
+                
+            } catch (error) {
+                console.error("Import error:", error);
+                showToast('Gagal import data. Pastikan format file benar.', 'error');
+                dom.importFileInput.value = '';
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (unsubscribeFromTools) unsubscribeFromTools();
+            if (unsubscribeFromAnnouncement) unsubscribeFromAnnouncement();
+        });
+
     </script>
 </body>
 </html>
-```eof
